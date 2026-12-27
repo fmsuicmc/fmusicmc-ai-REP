@@ -4,7 +4,7 @@
 > Generate short, on‑topic replies for Twitter/X using LLMs (OpenAI‑compatible) with optional web search (SerpAPI/Wikipedia).
 
 ---
-<a href="https://ibb.co/XZf0LCMB"><img src="https://i.ibb.co/TBDj2gdX/Screenshot-2025-09-02-at-12-52-30-AM.png" alt="Screenshot-2025-09-02-at-12-52-30-AM" border="0"></a><br /><a target='_blank'></a><br />
+[![fmusicmc ai screenshot](https://i.ibb.co/TBDj2gdX/Screenshot-2025-09-02-at-12-52-30-AM.png)](https://ibb.co/XZf0LCMB)
 
 
 
@@ -20,11 +20,15 @@
 ---
 
 ## Quick Start (EN)
-1. **Download / Load Unpacked**
-   - Go to `chrome://extensions/` → enable **Developer mode**
-   - **Load unpacked** → select the `fmusicmc-ai` folder
+1. **Download and unzip**
+   - Download `fmusicmc-ai-extension (2) 2.zip` from this repository and unzip it.
+   - Keep the unzipped folder somewhere permanent; Chrome loads the extension from that folder, so do not delete or move it after installing.
 
-2. **Configure (OpenRouter)**
+2. **Load unpacked**
+   - Go to `chrome://extensions/` → enable **Developer mode**
+   - Click **Load unpacked** and select the unzipped folder (the one containing `manifest.json`)
+
+3. **Configure (OpenRouter)**
    - Click **Details → Extension options** or open `options.html`
    - Set:
      - **Provider**: `openrouter` (or `custom`)
@@ -33,7 +37,7 @@
      - **API Key**: your `sk-or-...` key from OpenRouter
    - (Optional) **SerpAPI Key** if you want web search context
 
-3. **Use on Twitter/X**
+4. **Use on Twitter/X**
    - Open any tweet, click the floating **fmusicmc ai** button
    - Choose a tone → **Generate** → **Insert into reply box**
    - You press **Send** (auto‑send is intentionally disabled)
