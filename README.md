@@ -20,8 +20,9 @@
 ---
 
 ## Quick Start (EN)
-1. **Download and unzip**
-   - Download `fmusicmc-ai-extension (2) 2.zip` from this repository and unzip it.
+1. **Download the extension**
+   - The source code lives in the `fmusicmc-ai/` folder in this repository.
+   - For a complete installable package (including icons and logos), download `fmusicmc-ai-extension (2) 2.zip` from this repository and unzip it.
    - Keep the unzipped folder somewhere permanent; Chrome loads the extension from that folder, so do not delete or move it after installing.
 
 2. **Load unpacked**
@@ -60,8 +61,6 @@ fmusicmc-ai/
 ├─ background.js              # MV3 service worker (ES module)
 ├─ content.js                 # injects UI panel + FAB button
 ├─ lib/
-│  ├─ utils.js                # language/keywords/helpers
-│  ├─ search.js               # SerpAPI + Wikipedia fallback
 │  └─ llm.js                  # OpenAI-style chat API client (OpenRouter headers)
 ├─ options.html / options.js  # settings page
 ├─ popup.html / popup.js      # quick actions
@@ -69,7 +68,8 @@ fmusicmc-ai/
 ├─ assets/
 │  ├─ logo_main.png           # main project logo (portrait)
 │  └─ logo_gemgym.png         # Gemgym co‑branding
-└─ icons/                     # Chrome icons (derived from portrait)
+├─ icons/                     # Chrome icons (derived from portrait)
+└─ LICENSE.txt
 ```
 
 ---

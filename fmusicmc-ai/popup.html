@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <title>fmusicmc ai</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 100%;
+      min-width: 300px;
+      background: #1e1f22;
+      color: #e3e5e8;
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+      font-size: 13px;
+    }
+    .header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      padding: 12px;
+      text-align: center;
+      border-bottom: 2px solid #e94560;
+    }
+    .header-logo { width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #e94560;display:block;margin:0 auto 6px; }
+    .header h1 { font-size:13px;font-weight:700;color:#fff; }
+    .header p  { font-size:10px;color:#e94560;margin-top:2px; }
+
+    .lang-row { display:flex;gap:6px;padding:8px 12px 0; }
+    .lang-btn { flex:1;background:#2b2d31;border:1px solid #3f4147;border-radius:6px;padding:5px;color:#b9bbbe;font-family:'Vazirmatn',Tahoma,sans-serif;font-size:11px;cursor:pointer;text-align:center; }
+    .lang-btn.active { background:#e94560;border-color:#e94560;color:#fff;font-weight:700; }
+
+    .body { padding:10px 12px 14px;display:grid;gap:8px; }
+
+    .section-title { font-size:9px;font-weight:700;color:#e94560;text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:6px;margin-top:4px; }
+    .section-title::after { content:'';flex:1;height:1px;background:#3f4147; }
+
+    .mode-row { display:flex;gap:6px; }
+    .mode-btn { flex:1;background:#2b2d31;border:1px solid #3f4147;border-radius:7px;padding:8px;color:#b9bbbe;font-family:'Vazirmatn',Tahoma,sans-serif;font-size:11px;cursor:pointer;text-align:center;font-weight:600; }
+    .mode-btn.active { background:#e94560;border-color:#e94560;color:#fff; }
+
+    input[type=number] { width:100%;background:#2b2d31;border:1px solid #3f4147;border-radius:7px;padding:8px;color:#e3e5e8;font-family:'Vazirmatn',Tahoma,sans-serif;font-size:11px;outline:none; }
+    input[type=number]:focus { border-color:#e94560; }
+    textarea, select {
+      width:100%;background:#2b2d31;border:1px solid #3f4147;border-radius:7px;
+      padding:8px;color:#e3e5e8;font-family:'Vazirmatn',Tahoma,sans-serif;
+      font-size:11px;outline:none;
+    }
+    textarea { resize:vertical;min-height:50px; }
+    select { cursor:pointer; }
+    textarea:focus, select:focus { border-color:#e94560; }
+
+    .toggle-row { display:flex;align-items:center;justify-content:space-between;background:#2b2d31;border-radius:7px;padding:8px 10px; }
+    .toggle-label { font-size:11px;font-weight:500; }
+    .toggle-sublabel { font-size:9px;color:#72767d; }
+
+    .switch { position:relative;width:36px;height:20px;flex-shrink:0; }
+    .switch input { opacity:0;width:0;height:0; }
+    .slider { position:absolute;inset:0;background:#40444b;border-radius:20px;cursor:pointer;transition:background .2s; }
+    .slider::before { content:'';position:absolute;width:14px;height:14px;left:3px;top:3px;background:white;border-radius:50%;transition:transform .2s; }
+    input:checked + .slider { background:#e94560; }
+    input:checked + .slider::before { transform:translateX(16px); }
+
+    .auto-settings-box { display: grid; gap: 8px; }
+    .hidden { display: none !important; }
+
+    .queue-status-box { background: #252830; border: 1px solid #3f4147; border-radius: 7px; padding: 8px 10px; font-size: 11px; display: flex; justify-content: space-between; align-items: center; }
+    .queue-count { color: #57f287; font-weight: 700; }
+    .timer-display { color: #f1c40f; font-weight: 700; font-size: 12px; }
+
+    .btn-primary { width:100%;background:#e94560;color:white;border:none;border-radius:7px;padding:8px;font-family:'Vazirmatn',Tahoma,sans-serif;font-size:12px;font-weight:700;cursor:pointer; }
+    .btn-primary:hover { background:#c73652; }
+
+    .btn-secondary { width:100%;background:#3b4252;color:#e3e5e8;border:1px solid #4c566a;border-radius:7px;padding:7px;font-family:'Vazirmatn',Tahoma,sans-serif;font-size:11px;font-weight:600;cursor:pointer;margin-bottom:4px; }
+    .btn-secondary:hover { background:#434c5e; }
+
+    .btn-danger { background:#3a1e1e;color:#ed4245;border:1px solid #ed4245;font-size:10px;padding:4px 8px;border-radius:5px;cursor:pointer;font-family:inherit; }
+    .btn-danger:hover { background:#ed4245;color:#fff; }
+
+    .link-row { text-align:center;margin-top:2px; }
+    .link-row a { color:#e94560;font-size:11px;text-decoration:none; }
+    .link-row a:hover { text-decoration:underline; }
+
+    .status { text-align:center;font-size:11px;padding:6px;border-radius:6px;display:none; }
+    .status.ok  { background:#1e3a2f;color:#57f287;display:block; }
+    .status.err { background:#3a1e1e;color:#ed4245;display:block; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <img src="icons/icon128.png" class="header-logo" alt="fmusicmc">
+    <h1 id="ui_title">fmusicmc ai Pro</h1>
+    <p id="ui_subtitle">کنترل پنل هوشمند توییت‌ها</p>
+  </div>
+
+  <div class="lang-row">
+    <button class="lang-btn active" data-lang="fa">فارسی</button>
+    <button class="lang-btn" data-lang="en">English</button>
+  </div>
+
+  <div class="body">
+    <button class="btn-secondary" id="pinSidebarBtn">📌 پین کردن به عنوان سایدبار مرورگر</button>
+
+    <div class="section-title" id="ui_sec_mode">انتخاب حالت اجرا</div>
+    <div class="mode-row">
+      <button class="mode-btn active" data-mode="auto" id="ui_mode_auto">⚡ حالت خودکار</button>
+      <button class="mode-btn" data-mode="manual" id="ui_mode_manual">✋ حالت تمام‌دستی</button>
+    </div>
+
+    <div class="section-title" id="ui_sec_tone">حالت پاسخ‌دهی</div>
+    <select id="replyTone">
+      <option value="friendly" data-i18n="tone_friendly">دوستانه</option>
+      <option value="professional" data-i18n="tone_professional">حرفه‌ای</option>
+      <option value="witty" data-i18n="tone_witty">طنز ملایم</option>
+      <option value="analytical" data-i18n="tone_analytical">تحلیلی</option>
+      <option value="neutral" data-i18n="tone_neutral">خنثی</option>
+    </select>
+
+    <div class="section-title" id="ui_sec_chars">حداکثر کاراکتر پاسخ</div>
+    <input type="number" id="maxChars" min="40" max="280" step="10" value="240">
+
+    <!-- تنظیمات پیشرفته خودکار -->
+    <div id="autoSettingsContainer" class="auto-settings-box">
+      <div class="section-title" id="ui_sec_auto_settings">تنظیمات پیشرفته خودکار</div>
+      
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label" id="ui_lbl_autosend">ارسال و بستن خودکار تب</div>
+          <div class="toggle-sublabel" id="ui_sub_autosend">ارسال ریپلای + بستن تب</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="autoSendReply" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label" id="ui_lbl_keeptab">ارسال ولی بسته نشدن تب</div>
+          <div class="toggle-sublabel" id="ui_sub_keeptab">ریپلای ارسال شود اما تب باز بماند</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="keepTabOpen">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label" id="ui_lbl_autolike">❤️ لایک خودکار توییت</div>
+          <div class="toggle-sublabel" id="ui_sub_autolike">لایک کردن هنگام ورود</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="autoLike" checked>
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label" id="ui_lbl_listmode">📋 حالت لیست</div>
+          <div class="toggle-sublabel" id="ui_sub_listmode">کلیک روی هر توییت در X آن را به لیست اضافه می‌کند</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="listMode">
+          <span class="slider"></span>
+        </label>
+      </div>
+
+      <div id="batchSection" class="auto-settings-box hidden">
+      <div class="section-title" id="ui_sec_batch">پردازش دسته‌ای توییت‌ها و ثانیه‌شمار</div>
+      
+      <!-- نمایشگر زنده تعداد توییت‌ها و دکمه پاک کردن صف -->
+      <div class="queue-status-box" id="queueStatusBox">
+        <span>باقی‌مانده: <strong class="queue-count" id="queueCount">0</strong></span>
+        <button class="btn-danger" id="clearQueueBtn">🗑️ پاک کردن صف</button>
+        <span>بعدی در: <strong class="timer-display" id="timerDisplay">--:--</strong></span>
+      </div>
+
+      <div>
+        <textarea id="tweetListInput" placeholder="لینک توییت‌ها را هرکدام در یک خط وارد کنید..."></textarea>
+      </div>
+      <div>
+        <label style="font-size:10px;color:#b9bbbe;margin-bottom:3px;" id="ui_lbl_timer">فاصله زمانی بین هر توییت:</label>
+        <select id="timerInterval">
+          <option value="0">بلافاصله</option>
+          <option value="0.1">هر ۶ ثانیه (تست)</option>
+          <option value="0.5">هر ۳۰ ثانیه</option>
+          <option value="1">هر ۱ دقیقه</option>
+          <option value="3">هر ۳ دقیقه</option>
+          <option value="5">هر ۵ دقیقه</option>
+          <option value="10">هر ۱۰ دقیقه</option>
+        </select>
+      </div>
+      <button class="btn-secondary" id="addToListBtn">➕ افزودن لینک‌ها به لیست</button>
+      <button class="btn-primary" id="startBatchBtn">🚀 شروع صف هوشمند توییت‌ها</button>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="saveAllBtn" style="margin-top:2px;background:#2d7d46;">💾 ذخیره همه تنظیمات</button>
+    <button class="btn-primary" id="openPanel" style="margin-top:2px;">⚡ باز کردن پنل روی تب فعلی X</button>
+    <div class="link-row"><a href="options.html" target="_blank" id="ui_link_settings">⚙️ تنظیمات کامل و API Key</a></div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

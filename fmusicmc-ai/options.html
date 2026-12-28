@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <title>تنظیمات fmusicmc ai</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    body { font-family: ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,'Noto Sans',Arial; margin: 24px; background: #f9f9f9; }
+    .card { max-width: 880px; padding: 22px; border: 1px solid #ddd; border-radius: 16px; background: #fff; }
+    h1 { font-size: 22px; margin-top: 0; }
+    label { font-weight: 700; display: block; margin-top: 14px; }
+    input[type="text"], input[type="password"], select, textarea {
+      width: 100%; padding: 8px; border-radius: 10px; border: 1px solid #ccc;
+      font-family: inherit; font-size: 14px; box-sizing: border-box;
+    }
+    textarea { resize: vertical; min-height: 60px; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .hint { color: #555; font-size: 12px; margin-top: 4px; }
+    .actions { display: flex; gap: 10px; margin-top: 18px; }
+    button { padding: 8px 14px; border-radius: 10px; border: 1px solid #bbb; background: #111; color: #fff; cursor: pointer; font-size: 14px; }
+    button:hover { background: #333; }
+    .section-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; color: #888; margin-top: 22px; margin-bottom: 4px; border-top: 1px solid #eee; padding-top: 14px; }
+    .footer { display:flex; align-items:center; gap:16px; margin-top:20px; opacity:.85; font-size:13px; }
+    .footer img { height:38px; border-radius:8px; }
+    .lang { margin-bottom: 14px; }
+    .highlight-box { background: #f0f7ff; border: 1px solid #b6d4fe; border-radius: 12px; padding: 12px 14px; margin-top: 10px; }
+    .highlight-box label { margin-top: 0; }
+    .toggle-row {
+      display: flex; align-items: center; justify-content: space-between;
+      background: #f5f5f5; border: 1px solid #e0e0e0; border-radius: 10px;
+      padding: 10px 14px; margin-top: 10px;
+    }
+    .toggle-info .toggle-label { font-weight: 700; font-size: 14px; }
+    .toggle-info .toggle-sub { font-size: 12px; color: #666; margin-top: 3px; }
+    .switch { position: relative; width: 44px; height: 24px; flex-shrink: 0; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #ccc; border-radius: 24px; cursor: pointer; transition: background 0.2s; }
+    .slider::before { content: ''; position: absolute; width: 18px; height: 18px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: transform 0.2s; }
+    input:checked + .slider { background: #111; }
+    input:checked + .slider::before { transform: translateX(20px); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="lang">
+      <label>Language / زبان</label>
+      <select id="langSwitcher">
+        <option value="fa">فارسی</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+    <h1 id="t_title">تنظیمات fmusicmc ai</h1>
+
+    <!-- API Settings -->
+    <div class="section-title" id="t_sec_api">تنظیمات API</div>
+
+    <label id="t_provider">ارائه‌دهنده</label>
+    <p class="hint" id="t_provider_hint">سرویسی که هوش مصنوعی از طریق اون کار می‌کنه — OpenRouter, OpenAI یا Custom.</p>
+    <select id="provider">
+      <option value="openai">OpenAI</option>
+      <option value="openrouter">OpenRouter</option>
+      <option value="custom">Custom (OpenAI-compatible)</option>
+    </select>
+
+    <label id="t_endpoint">نشانی API</label>
+    <p class="hint" id="t_endpoint_hint">آدرس endpoint مربوط به ارائه‌دهنده. مثال OpenRouter: https://openrouter.ai/api/v1/chat/completions</p>
+    <input id="endpoint" type="text" placeholder="https://openrouter.ai/api/v1/chat/completions" />
+
+    <div class="row">
+      <div>
+        <label id="t_model">مدل</label>
+        <p class="hint" id="t_model_hint">نام مدل هوش مصنوعی. مثال: openai/gpt-4o-mini یا anthropic/claude-haiku-4-5</p>
+        <input id="model" type="text" placeholder="openai/gpt-4o-mini" />
+      </div>
+      <div>
+        <label id="t_apiKey">کلید API</label>
+        <p class="hint" id="t_apiKey_hint">کلید خصوصی دسترسی به API. این اطلاعات فقط روی مرورگر شما ذخیره می‌شه.</p>
+        <input id="apiKey" type="password" placeholder="sk-..." />
+      </div>
+    </div>
+
+    <div class="row">
+      <div>
+        <label id="t_serp">کلید SerpAPI (اختیاری)</label>
+        <p class="hint" id="t_serp_hint">برای جستجوی وب به‌جای ویکی‌پدیا. اگر ندارید خالی بذارید.</p>
+        <input id="serpApiKey" type="password" placeholder="..." />
+      </div>
+      <div>
+        <label id="t_useSearch">جستجو فعال باشد؟</label>
+        <p class="hint" id="t_useSearch_hint">اگر فعال باشه، بات قبل از پاسخ اطلاعات پس‌زمینه جمع می‌کنه.</p>
+        <select id="useSearch">
+          <option value="true">بله / Yes</option>
+          <option value="false">خیر / No</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Reply Settings -->
+    <div class="section-title" id="t_sec_reply">تنظیمات پاسخ</div>
+
+    <div class="row">
+      <div>
+        <label id="t_tone">تون پیش‌فرض</label>
+        <p class="hint" id="t_tone_hint">سبک کلی پاسخ‌ها. می‌تونید هر بار از پنل هم تغییر بدید.</p>
+        <select id="tone">
+          <option value="friendly">Friendly / دوستانه</option>
+          <option value="professional">Professional / حرفه‌ای</option>
+          <option value="witty">Witty / طنز ملایم</option>
+          <option value="analytical">Analytical / تحلیلی</option>
+          <option value="neutral">Neutral / خنثی</option>
+        </select>
+      </div>
+      <div>
+        <label id="t_maxChars">حداکثر کاراکتر پاسخ</label>
+        <p class="hint" id="t_maxChars_hint">پاسخ روی آخرین جمله‌ی کامل قبل از این حد قطع می‌شود.</p>
+        <input id="maxChars" type="text" placeholder="240" />
+      </div>
+    </div>
+
+    <!-- Behavior Settings -->
+    <div class="section-title" id="t_sec_behavior">رفتار بات</div>
+
+    <div class="toggle-row" style="border: 2px solid #111; background: #f9f9f9;">
+      <div class="toggle-info">
+        <div class="toggle-label" id="t_enabled_label">فعال بودن بات</div>
+        <div class="toggle-sub" id="t_enabled_sub">اگر خاموش باشه، بات هیچ کاری نمی‌کنه و پنلی باز نمی‌شه.</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="botEnabled" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div class="toggle-label" id="t_autoCloseTab_label">بستن خودکار تب بعد از ریپلای</div>
+        <div class="toggle-sub" id="t_autoCloseTab_sub">بعد از کلیک روی دکمه ارسال توییتر، این تب بسته می‌شه.</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoCloseTab" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div class="toggle-label" id="t_autoSendReply_label">ارسال و بستن خودکار کامل</div>
+        <div class="toggle-sub" id="t_autoSendReply_sub">بات پاسخ رو می‌ذاره، دکمه ارسال توییتر رو خودش کلیک می‌کنه، بعد تب رو می‌بنده.</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoSendReply">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div class="toggle-row">
+      <div class="toggle-info">
+        <div class="toggle-label" id="t_autoLike_label">❤️ لایک خودکار توییت</div>
+        <div class="toggle-sub" id="t_autoLike_sub">وقتی پنل باز می‌شه (قبل از تولید ریپلای) توییت رو لایک می‌کنه. اگر قبلاً لایک شده باشه دوباره کاری نمی‌کنه.</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="autoLike">
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- Own Projects -->
+    <div class="section-title" id="t_sec_own">پروژه‌های خودی (تگ + مانور بیشتر)</div>
+    <div class="highlight-box">
+      <label id="t_ownProjects">پروژه‌های شخصی (cashtag یا hashtag)</label>
+      <p class="hint" id="t_ownProjects_hint">
+        با کاما جدا کنید. مثال: <code>$XYZ, #MyProject</code><br/>
+        وقتی توییت حاوی این تگ‌ها باشد، بات تگ می‌زند و بیشتر روی پروژه مانور می‌دهد.<br/>
+        برای سایر پروژه‌ها: نام مستقیم نمی‌آید و بی‌طرف می‌ماند.
+      </p>
+      <textarea id="ownProjects" placeholder="$XYZ, #MyProject, $ABC"></textarea>
+    </div>
+
+    <div class="actions">
+      <button id="save">ذخیره</button>
+      <button id="reset">بازنشانی</button>
+    </div>
+    <p class="hint" id="t_footer_hint">پاسخ به‌صورت خودکار ارسال نمی‌شود مگر گزینه «ارسال خودکار» فعال باشد.</p>
+
+    <div class="footer">
+      <img src="assets/logo_main.png" alt="fmusicmc main logo" />
+      <img src="assets/logo_gemgym.png" alt="Gemgym logo" />
+      <div>
+        <div>© fmusicmc Gemgym team — All rights reserved.</div>
+        <div>Contact: <a href="https://x.com/mr_satoshiii" target="_blank">https://x.com/mr_satoshiii</a> — @fmusicmc_P</div>
+      </div>
+    </div>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>
