@@ -10,7 +10,6 @@ const STORAGE_DEFAULTS = {
   provider: 'openrouter',
   endpoint: 'https://openrouter.ai/api/v1/chat/completions',
   model: 'anthropic/claude-haiku-4-5',
-  apiKey: '',
   ownProjects: '',
   autoInsert: true,
   autoCloseTab: true,
@@ -19,11 +18,40 @@ const STORAGE_DEFAULTS = {
   autoLike: false
 };
 
-function getSettings() {
-  return new Promise(resolve => chrome.storage.sync.get(STORAGE_DEFAULTS, resolve));
+const syncGet    = keys => new Promise(r => chrome.storage.sync.get(keys, r));
+const syncRemove = keys => new Promise(r => chrome.storage.sync.remove(keys, r));
+const localGet   = keys => new Promise(r => chrome.storage.local.get(keys, r));
+const localSet   = obj  => new Promise(r => chrome.storage.local.set(obj, r));
+
+// API keys are secrets: they live in storage.local (this device only), never
+// in storage.sync, which Chrome syncs across every signed-in device.
+// Older versions stored them in sync, so move any legacy copy over once and
+// delete it from sync. A key already present in local (even cleared to '')
+// wins, so a deleted key is never resurrected from the legacy copy.
+const SECRET_KEYS = ['apiKey', 'serpApiKey'];
+
+async function migrateSecretsToLocal() {
+  const [local, legacy] = await Promise.all([localGet(SECRET_KEYS), syncGet(SECRET_KEYS)]);
+  const moved = {};
+  for (const key of SECRET_KEYS) {
+    if (!(key in local) && legacy[key]) moved[key] = legacy[key];
+  }
+  if (Object.keys(moved).length > 0) await localSet(moved);
+  // Always purge any copy left in sync, even one re-synced by an old version
+  // on another device after this device already migrated.
+  if (Object.keys(legacy).length > 0) await syncRemove(Object.keys(legacy));
+  return { ...local, ...moved };
 }
-const localGet = keys => new Promise(r => chrome.storage.local.get(keys, r));
-const localSet = obj  => new Promise(r => chrome.storage.local.set(obj, r));
+
+chrome.runtime.onInstalled.addListener(() => { migrateSecretsToLocal(); });
+
+async function getSettings() {
+  const [settings, secrets] = await Promise.all([
+    syncGet(STORAGE_DEFAULTS),
+    migrateSecretsToLocal()
+  ]);
+  return { ...settings, apiKey: secrets.apiKey || '' };
+}
 
 async function fetchFacts(query) {
   try {

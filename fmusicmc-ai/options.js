@@ -15,7 +15,7 @@ const dict = {
     model: 'مدل',
     model_hint: 'نام مدل هوش مصنوعی. مثال: openai/gpt-4o-mini یا anthropic/claude-haiku-4-5',
     apiKey: 'کلید API',
-    apiKey_hint: 'کلید خصوصی دسترسی به API. این اطلاعات فقط روی مرورگر شما ذخیره می‌شه.',
+    apiKey_hint: 'کلید خصوصی دسترسی به API. فقط روی همین دستگاه ذخیره می‌شه و با حساب کروم همگام نمی‌شه.',
     serp: 'کلید SerpAPI (اختیاری)',
     serp_hint: 'برای جستجوی وب به‌جای ویکی‌پدیا. اگر ندارید خالی بذارید.',
     useSearch: 'جستجو فعال باشد؟',
@@ -53,7 +53,7 @@ const dict = {
     model: 'Model',
     model_hint: 'AI model name. Example: openai/gpt-4o-mini or anthropic/claude-haiku-4-5',
     apiKey: 'API Key',
-    apiKey_hint: 'Your private API key. Stored only in your browser — never sent anywhere else.',
+    apiKey_hint: 'Your private API key. Stored only on this device — never synced to your Chrome account.',
     serp: 'SerpAPI Key (optional)',
     serp_hint: 'For live web search instead of Wikipedia. Leave blank if you don\'t have one.',
     useSearch: 'Enable search?',
@@ -132,6 +132,28 @@ function applyLang(lang) {
 }
 
 // ─── Load & Save ─────────────────────────────────────────────────────────────
+// API keys are secrets: they live in storage.local (this device only), never
+// in storage.sync, which Chrome syncs across every signed-in device.
+// Older versions stored them in sync, so move any legacy copy over once and
+// delete it from sync. Keep in step with migrateSecretsToLocal in background.js.
+const SECRET_KEYS = ['apiKey', 'serpApiKey'];
+const syncGet    = keys => new Promise(r => chrome.storage.sync.get(keys, r));
+const syncRemove = keys => new Promise(r => chrome.storage.sync.remove(keys, r));
+const localGet   = keys => new Promise(r => chrome.storage.local.get(keys, r));
+const localSet   = obj  => new Promise(r => chrome.storage.local.set(obj, r));
+const localRemove = keys => new Promise(r => chrome.storage.local.remove(keys, r));
+
+async function migrateSecretsToLocal() {
+  const [local, legacy] = await Promise.all([localGet(SECRET_KEYS), syncGet(SECRET_KEYS)]);
+  const moved = {};
+  for (const key of SECRET_KEYS) {
+    if (!(key in local) && legacy[key]) moved[key] = legacy[key];
+  }
+  if (Object.keys(moved).length > 0) await localSet(moved);
+  if (Object.keys(legacy).length > 0) await syncRemove(Object.keys(legacy));
+  return { ...local, ...moved };
+}
+
 async function load() {
   const defaults = {
     enabled: true,
@@ -141,20 +163,18 @@ async function load() {
     provider: 'openrouter',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
     model: 'anthropic/claude-haiku-4-5',
-    apiKey: '',
-    serpApiKey: '',
     ownProjects: '',          // empty by default — user fills their own
     autoCloseTab: true,
     autoSendReply: false,
     autoLike: false
   };
-  const data = await new Promise(resolve => chrome.storage.sync.get(defaults, resolve));
+  const [data, secrets] = await Promise.all([syncGet(defaults), migrateSecretsToLocal()]);
 
   document.getElementById('provider').value      = data.provider;
   document.getElementById('endpoint').value      = data.endpoint;
   document.getElementById('model').value         = data.model;
-  document.getElementById('apiKey').value        = data.apiKey;
-  document.getElementById('serpApiKey').value    = data.serpApiKey;
+  document.getElementById('apiKey').value        = secrets.apiKey || '';
+  document.getElementById('serpApiKey').value    = secrets.serpApiKey || '';
   document.getElementById('tone').value          = data.tone;
   document.getElementById('maxChars').value      = String(data.maxChars || 240);
   document.getElementById('useSearch').value     = String(!!data.useSearch);
@@ -170,8 +190,6 @@ async function save() {
     provider:       document.getElementById('provider').value,
     endpoint:       document.getElementById('endpoint').value.trim(),
     model:          document.getElementById('model').value.trim(),
-    apiKey:         document.getElementById('apiKey').value.trim(),
-    serpApiKey:     document.getElementById('serpApiKey').value.trim(),
     tone:           document.getElementById('tone').value,
     maxChars:       parseInt(document.getElementById('maxChars').value || '240', 10),
     useSearch:      document.getElementById('useSearch').value === 'true',
@@ -181,12 +199,25 @@ async function save() {
     autoSendReply:  document.getElementById('autoSendReply').checked,
     autoLike:       document.getElementById('autoLike').checked
   };
-  await new Promise(resolve => chrome.storage.sync.set(payload, resolve));
+  const secrets = {
+    apiKey:     document.getElementById('apiKey').value.trim(),
+    serpApiKey: document.getElementById('serpApiKey').value.trim()
+  };
+  await Promise.all([
+    new Promise(resolve => chrome.storage.sync.set(payload, resolve)),
+    localSet(secrets),
+    syncRemove(SECRET_KEYS) // purge any legacy synced copy
+  ]);
   showToast(dict[currentLang].saved);
 }
 
 async function resetAll() {
-  await new Promise(resolve => chrome.storage.sync.clear(resolve));
+  // Keys live in local now, so reset must remove them there too — but only
+  // the secret keys, not all of local (the tweet queue is stored there).
+  await Promise.all([
+    new Promise(resolve => chrome.storage.sync.clear(resolve)),
+    localRemove(SECRET_KEYS)
+  ]);
   await load();
   showToast(dict[currentLang].resetDone);
 }

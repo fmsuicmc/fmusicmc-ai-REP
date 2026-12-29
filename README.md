@@ -102,7 +102,7 @@ X-Title: fmusicmc ai
 ---
 
 ## Privacy
-- No analytics. Keys are stored via Chrome `storage.sync` on your device account.  
+- No analytics. API keys are stored via Chrome `storage.local` on this device only — they are never synced to your Chrome account. (Keys saved by older versions in `storage.sync` are moved to `storage.local` automatically on update and deleted from sync.)
 - We **do not** auto‑send tweets; you always confirm before posting.
 
 ---
