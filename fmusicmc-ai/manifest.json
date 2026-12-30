@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "fmusicmc ai — Smart Twitter Replies",
-  "version": "1.7.3",
+  "version": "1.7.4",
   "description": "Auto-generate smart replies on Twitter/X with own-project tagging and one-click insert.",
   "action": {
     "default_title": "fmusicmc ai",
@@ -53,8 +53,8 @@
   ],
   "web_accessible_resources": [
     {
-      "resources": ["lib/*.js", "styles/*.css", "icons/*.png", "assets/*.png"],
-      "matches": ["<all_urls>"]
+      "resources": ["styles/overlay.css", "icons/icon128.png"],
+      "matches": ["https://x.com/*", "https://twitter.com/*"]
     }
   ],
   "options_page": "options.html"
