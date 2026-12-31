@@ -50,10 +50,32 @@ async function getSettings() {
     syncGet(STORAGE_DEFAULTS),
     migrateSecretsToLocal()
   ]);
-  return { ...settings, apiKey: secrets.apiKey || '' };
+  return { ...settings, apiKey: secrets.apiKey || '', serpApiKey: secrets.serpApiKey || '' };
 }
 
-async function fetchFacts(query) {
+// Background facts for the reply prompt. If the user saved a SerpAPI key in
+// options, search the web with it (as the options page and README promise);
+// otherwise, or if that search fails or finds nothing, fall back to a
+// Wikipedia summary. The key is only ever sent to serpapi.com.
+async function fetchSerpFacts(query, apiKey) {
+  try {
+    const params = new URLSearchParams({ engine: 'google', q: query, num: '3', api_key: apiKey });
+    const res = await fetch(`https://serpapi.com/search.json?${params}`);
+    if (!res.ok) return '';
+    const data = await res.json();
+    const parts = [
+      data?.answer_box?.answer,
+      data?.answer_box?.snippet,
+      data?.knowledge_graph?.description,
+      ...(data?.organic_results || []).slice(0, 3).map(r => r?.snippet)
+    ].filter(Boolean);
+    return parts.join(' ').slice(0, 600);
+  } catch {
+    return '';
+  }
+}
+
+async function fetchWikipediaFacts(query) {
   try {
     const url = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(query)}`;
     const res = await fetch(url);
@@ -63,6 +85,16 @@ async function fetchFacts(query) {
   } catch {
     return '';
   }
+}
+
+async function fetchFacts(entities, serpApiKey) {
+  const searchQuery = [...entities.cashtags, ...entities.hashtags, ...entities.keywords]
+    .slice(0, 4).join(' ');
+  if (serpApiKey && searchQuery) {
+    const facts = await fetchSerpFacts(searchQuery, serpApiKey);
+    if (facts) return facts;
+  }
+  return entities.keywords.length > 0 ? fetchWikipediaFacts(entities.keywords[0]) : '';
 }
 
 function extractEntities(text) {
@@ -179,8 +211,10 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         const entities     = extractEntities(tweetText);
 
         let facts = '';
-        if ((useSearch ?? settings.useSearch) && entities.keywords.length > 0) {
-          facts = await fetchFacts(entities.keywords[0]);
+        const hasEntities = entities.keywords.length > 0
+          || entities.cashtags.length > 0 || entities.hashtags.length > 0;
+        if ((useSearch ?? settings.useSearch) && hasEntities) {
+          facts = await fetchFacts(entities, settings.serpApiKey);
         }
 
         const reply = await chatReply(

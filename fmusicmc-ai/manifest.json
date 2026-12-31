@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "fmusicmc ai — Smart Twitter Replies",
-  "version": "1.7.4",
+  "version": "1.7.5",
   "description": "Auto-generate smart replies on Twitter/X with own-project tagging and one-click insert.",
   "action": {
     "default_title": "fmusicmc ai",
@@ -35,6 +35,7 @@
     "https://twitter.com/*",
     "https://api.openai.com/*",
     "https://openrouter.ai/*",
+    "https://serpapi.com/*",
     "https://*.wikipedia.org/*"
   ],
   "background": {

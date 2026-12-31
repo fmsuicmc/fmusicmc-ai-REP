@@ -3,6 +3,20 @@
 All notable changes to the fmusicmc ai extension are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.7.5] - 2026-12-31
+
+### Fixed
+- The optional SerpAPI key saved in options is now actually used: when a
+  key is set, background context comes from a SerpAPI web search (top
+  answer/organic snippets for the post's cashtags, hashtags and keywords),
+  as the options page and README already promised. Without a key, or if
+  the search fails or finds nothing, it falls back to the Wikipedia
+  summary as before. Added `https://serpapi.com/*` to `host_permissions`
+  for this; the key is only sent to serpapi.com.
+- Added a regression test (`tests/background-search.test.mjs`, run with
+  `node --test tests/background-search.test.mjs`) covering the SerpAPI path, the Wikipedia fallback
+  when SerpAPI fails, and Wikipedia-only behavior without a key.
+
 ## [1.7.4] - 2026-12-30
 
 ### Security
