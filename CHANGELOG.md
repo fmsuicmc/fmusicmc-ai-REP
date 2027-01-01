@@ -3,6 +3,22 @@
 All notable changes to the fmusicmc ai extension are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.7.6] - 2027-01-01
+
+### Security
+- The API endpoint is now validated before any request is sent: remote
+  endpoints must use HTTPS, so the API key and post text are never sent in
+  plaintext (plain HTTP stays allowed for `localhost`, e.g. a local Ollama
+  server). Endpoint URLs with embedded credentials are rejected, and the
+  OpenRouter attribution headers are now sent only to the real
+  `openrouter.ai` host instead of any URL merely containing that string.
+- Reply-generation errors (such as a rejected endpoint) are now shown in
+  the panel status line instead of failing silently.
+- Added a regression test (`tests/llm-endpoint.test.mjs`, run with
+  `node --test tests/llm-endpoint.test.mjs`) covering the HTTP refusal,
+  invalid/credential-bearing URLs, the localhost exception, and the
+  OpenRouter host check.
+
 ## [1.7.5] - 2026-12-31
 
 ### Fixed

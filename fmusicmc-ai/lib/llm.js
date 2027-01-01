@@ -184,6 +184,30 @@ export function detectOwnInTweet(tweetText, ownProjects) {
   });
 }
 
+// The API key and the post text must never travel in plaintext. Remote
+// endpoints therefore have to be HTTPS; plain HTTP is only accepted for a
+// local server (e.g. Ollama on localhost), where traffic stays on this
+// device. Credentials embedded in the URL are rejected too, so a pasted
+// endpoint cannot smuggle a second secret into logs or error messages.
+function parseEndpoint(endpoint) {
+  let url;
+  try {
+    url = new URL(endpoint);
+  } catch {
+    throw new Error('Invalid API endpoint URL. Check the endpoint in the extension options.');
+  }
+  const host = url.hostname.toLowerCase();
+  const isLocal = host === 'localhost' || host.endsWith('.localhost')
+    || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+  if (url.username || url.password) {
+    throw new Error('API endpoint URL must not contain embedded credentials. Check the endpoint in the extension options.');
+  }
+  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && isLocal)) {
+    throw new Error('Refusing to send the API key over plain HTTP. Use an HTTPS endpoint (HTTP is only allowed for localhost).');
+  }
+  return url;
+}
+
 export async function chatReply(req, api) {
   const ownProjects = req.ownProjects || [];
   const detectedOwn = detectOwnInTweet(req.tweetText, ownProjects);
@@ -223,10 +247,12 @@ Write the reply now. Max ${maxChars} characters in total. One or two short sente
   // Persian/Arabic text uses more tokens per character, so leave generous room.
   const approxTokens = Math.min(320, Math.max(100, Math.ceil(maxChars * 0.9)));
 
+  const endpointUrl = parseEndpoint(api.endpoint);
   const headers = { 'Content-Type': 'application/json' };
   if (api.apiKey) {
     headers['Authorization'] = `Bearer ${api.apiKey}`;
-    if (api.endpoint && api.endpoint.includes('openrouter.ai')) {
+    const host = endpointUrl.hostname.toLowerCase();
+    if (host === 'openrouter.ai' || host.endsWith('.openrouter.ai')) {
       headers['HTTP-Referer'] = 'https://x.com';
       headers['X-Title'] = 'fmusicmc ai';
     }
@@ -237,7 +263,7 @@ Write the reply now. Max ${maxChars} characters in total. One or two short sente
       { role: 'system', content: system },
       { role: 'user', content: userMsg + (extraUser ? `\n\n${extraUser}` : '') }
     ];
-    const res = await fetch(api.endpoint, {
+    const res = await fetch(endpointUrl.href, {
       method: 'POST', headers,
       body: JSON.stringify({ model: api.model, messages, temperature: 0.8, max_tokens: approxTokens })
     });

@@ -262,6 +262,17 @@
       chrome.runtime.sendMessage(
         { type: 'GENERATE_REPLY', payload: { tweetText: input.value, tone: tone.value } },
         res => {
+          if (!res?.ok) {
+            // Surface generation errors (bad endpoint, rejected key, ...)
+            // instead of failing silently with an empty output box.
+            const status = panel.querySelector('#fm-status');
+            if (status) {
+              status.className = 'fm-status fm-status-err';
+              status.textContent = res?.error || chrome.runtime.lastError?.message
+                || '⚠️ تولید پاسخ ناموفق بود / Reply generation failed';
+            }
+            return;
+          }
           if (res?.ok) {
             output.value = res.data;
             chrome.storage.sync.get(['autoSendReply', 'keepTabOpen', 'autoInsert'], async settings => {
