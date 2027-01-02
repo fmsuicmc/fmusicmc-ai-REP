@@ -3,6 +3,19 @@
 All notable changes to the fmusicmc ai extension are documented here.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [1.7.7] - 2027-01-02
+
+### Fixed
+- Own-project detection now matches the project as an exact token
+  (cashtag, hashtag, mention or bare name) instead of a plain substring,
+  so `$ETH` no longer fires on the word "method" and `$AVAIL` no longer
+  fires on "available". A false hit made replies promote a project the
+  post never mentioned. Symbol-only entries such as a bare `$` in the
+  own-projects list no longer match every post either.
+- Added a regression test (`tests/own-projects.test.mjs`, run with
+  `node --test tests/own-projects.test.mjs`) covering substring false
+  positives, exact-token matches, and empty entries.
+
 ## [1.7.6] - 2027-01-01
 
 ### Security

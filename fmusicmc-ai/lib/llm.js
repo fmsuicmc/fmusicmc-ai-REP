@@ -173,14 +173,23 @@ export function parseOwnProjects(raw) {
 }
 
 export function detectOwnInTweet(tweetText, ownProjects) {
-  if (!ownProjects || ownProjects.length === 0) return [];
-  const lower = tweetText.toLowerCase();
+  if (!tweetText || !ownProjects || ownProjects.length === 0) return [];
+  const text = String(tweetText);
   return ownProjects.filter(tag => {
-    const clean = tag.replace(/^[@$#]/, '').toLowerCase();
-    return lower.includes('@' + clean) ||
-           lower.includes('$' + clean) ||
-           lower.includes('#' + clean) ||
-           lower.includes(clean);
+    const clean = String(tag).trim().replace(/^[@$#]+/, '');
+    // A bare "$", "#" or "@" entry has no project name; it must never match.
+    if (!/[\p{L}\p{N}]/u.test(clean)) return false;
+    const escaped = clean.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    // Match the project as an exact token (cashtag, hashtag, mention or bare
+    // name), never as a substring of a longer word: "$ETH" must not fire on
+    // "method", nor "$AVAIL" on "available" — a false hit makes the reply
+    // promote a project the post never mentioned.
+    const pattern = new RegExp(
+      `(?:(?<![\\p{L}\\p{N}_])[@$#]${escaped}|(?<![\\p{L}\\p{N}_@$#])${escaped})` +
+      `(?![\\p{L}\\p{N}_])`,
+      'iu'
+    );
+    return pattern.test(text);
   });
 }
 
